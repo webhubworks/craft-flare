@@ -1,5 +1,9 @@
 # Release Notes for Craft Flare
 
+## 2.0.3 - 2026-11-02
+### Security
+- Git information is no longer sent to Flare. `spatie/flare-client-php` v2 sends the raw `remote.origin.url`, and a deployment that clones over HTTPS, such as a Forge zero-downtime deployment, keeps its access token in that URL. Stack frames are still trimmed to the project.
+
 ## 2.0.2 - 2026-09-02
 ### Fixed
 - Request context (URL, method, headers and body) reaches Flare again. `Flare::make()` only applies the client defaults when it is given an API token string, so passing a `FlareConfig` left every collector unregistered ([#2](https://github.com/webhubworks/craft-flare/issues/2)).

@@ -76,8 +76,10 @@ class FlareService extends Component
             // whole process. On a production ini the exception has already been created by then,
             // so its trace carries no arguments either way, and arguments can hold credentials.
             ->ignoreStackFrameArguments()
-            // Without an application path the client cannot find the repository, so no Git
-            // information is collected and stack frames are not trimmed to the project.
+            // flare-client-php v2 sends the raw `remote.origin.url`, and a deployment that clones
+            // over HTTPS keeps its access token in that URL, so Git information stays off.
+            ->ignoreGitInfo()
+            // Without an application path stack frames are not trimmed to the project.
             ->applicationPath($this->applicationPath())
             ->reportErrorLevels($settings->reportErrorLevels)
             ->applicationStage(App::env('CRAFT_ENVIRONMENT'))
