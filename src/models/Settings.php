@@ -25,7 +25,9 @@ class Settings extends Model
         'lastName',
         'fullName',
         'name',
-        'username'
+        'username',
+        'loginName',
+        'fields',
     ];
 
     /**

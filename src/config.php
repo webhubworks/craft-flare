@@ -37,6 +37,8 @@ return [
         //'censorQueries' => true,
 
         // With this setting you may define which request fields should be censored before being sent to Flare.
+        // Only top-level fields are matched, so 'fields' censors every custom field that Craft, Formie, and
+        // guest entry forms post. This list replaces the default, so copy the whole list when extending it.
         //'censorRequestBodyFields' => [
         //    'CRAFT_CSRF_TOKEN',
         //    'password',
@@ -48,7 +50,9 @@ return [
         //    'lastName',
         //    'fullName',
         //    'name',
-        //    'username'
+        //    'username',
+        //    'loginName',
+        //    'fields',
         //],
 
         // HTTP status codes of exceptions that should NOT be reported to Flare. Matching happens on
