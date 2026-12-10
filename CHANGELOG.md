@@ -1,6 +1,6 @@
 # Release Notes for Craft Flare
 
-## Unreleased
+## 2.0.4 - 2026-12-10
 ### Changed
 - Added `fields` to the default `censorRequestBodyFields`, so form submissions from Craft's entry forms, guest entries, and Formie no longer send custom field values such as names, email addresses, and messages to Flare. Projects that set `censorRequestBodyFields` in `config/craft-flare.php` or saved it on the settings page keep their own list and should add `fields` to it.
 

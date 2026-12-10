@@ -1,4 +1,4 @@
-# Craft Flare plugin for Craft CMS 4.x and 5.x
+# Craft Flare plugin for Craft CMS 5.x
 
 Flare error tracker integration for Craft CMS
 
@@ -6,9 +6,11 @@ Flare error tracker integration for Craft CMS
 
 ## Requirements
 
-This plugin requires Craft CMS 4.5.0/5.0.0 or later, and PHP 8.0.2 or later.
+This plugin requires Craft CMS 5.0.0 or later, and PHP 8.2 or later.
 
-You'll also have to provide an Flare API key.
+For Craft CMS 4, use the 1.x version of this plugin, which supports Craft CMS 4.5.0 or later and PHP 8.0.2 or later.
+
+You'll also have to provide a Flare API key.
 
 🙏 You can create a Flare account using our affiliate link: [Flare](https://flareapp.io/?via=webhub) This helps a lot supporting the maintenance of this plugin.
 
