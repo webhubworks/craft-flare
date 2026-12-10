@@ -36,6 +36,7 @@ class Settings extends Model
         'name',
         'username',
         'loginName',
+        'fields',
     ];
 
     /**

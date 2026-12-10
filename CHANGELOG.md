@@ -1,5 +1,12 @@
 # Release Notes for Craft Flare
 
+## Unreleased
+### Changed
+- Added `fields` to the default `censorRequestBodyFields`, so form submissions from Craft's entry forms, guest entries, and Formie no longer send custom field values such as names, email addresses, and messages to Flare. Projects that set `censorRequestBodyFields` in `config/craft-flare.php` or saved it on the settings page keep their own list and should add `fields` to it.
+
+### Added
+- The README explains that a configured `censorRequestBodyFields` list replaces the default, and how to extend it.
+
 ## 2.0.3 - 2026-11-02
 ### Security
 - Git information is no longer sent to Flare. `spatie/flare-client-php` v2 sends the raw `remote.origin.url`, and a deployment that clones over HTTPS, such as a Forge zero-downtime deployment, keeps its access token in that URL. Stack frames are still trimmed to the project.

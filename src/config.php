@@ -43,7 +43,8 @@ return [
         // With this setting you may define which request fields should be censored before being sent
         // to Flare. Each name is also matched up to two levels deep, so 'email' covers both 'email'
         // and 'fields[email]'. Use an explicit dot path such as 'fields.matrix.block.email' for
-        // anything nested deeper.
+        // anything nested deeper. 'fields' censors every custom field that Craft, Formie, and guest
+        // entry forms post. This list replaces the default, so copy the whole list when extending it.
         //'censorRequestBodyFields' => [
         //    'CRAFT_CSRF_TOKEN',
         //    'password',
@@ -57,6 +58,7 @@ return [
         //    'name',
         //    'username',
         //    'loginName',
+        //    'fields',
         //],
 
         // HTTP status codes of exceptions that should NOT be reported to Flare. Matching happens on

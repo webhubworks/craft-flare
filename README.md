@@ -43,6 +43,38 @@ To load Flare as early as possible during the application boot up add the follow
 ],
 ```
 
+#### Censoring request data
+Before a report is sent, the plugin replaces the values of the request body fields listed in `censorRequestBodyFields` with `<CENSORED>`. By default, this covers passwords, the CSRF token, the login name, common name and email fields, and `fields`, which holds every custom field that Craft's entry forms, guest entries, and Formie post.
+
+Each name also matches up to two levels deep, so `email` covers both `email` and `fields[email]`. For anything nested deeper, use a dot path such as `fields.matrix.block.email`, where `*` matches any key.
+
+The list you set in `config/craft-flare.php`, or on the settings page, **replaces** the default list rather than extending it. To add a site specific field, such as `SAMLResponse` for SAML logins, copy the whole default list and append to it:
+
+```php
+# config/craft-flare.php
+
+return [
+    'censorRequestBodyFields' => [
+        'CRAFT_CSRF_TOKEN',
+        'password',
+        'newPassword',
+        'currentPassword',
+        'account-password',
+        'email',
+        'firstName',
+        'lastName',
+        'fullName',
+        'name',
+        'username',
+        'loginName',
+        'fields',
+        'SAMLResponse', // <-- site specific
+    ],
+];
+```
+
+`CRAFT_CSRF_TOKEN`, `password`, `newPassword`, `currentPassword`, `account-password`, and `loginName` stay censored even when your list leaves them out.
+
 ## Usage
 In general, you do not need to do anything. This plugin will report exceptions to Flare automatically.
 In case you want to report manually or e.g. add context/glow, you can use `CraftFlare::getFlareInstance()`.
