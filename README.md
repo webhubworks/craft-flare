@@ -8,7 +8,9 @@ Flare error tracker integration for Craft CMS
 
 This plugin requires Craft CMS 4.5.0/5.0.0 or later, and PHP 8.0.2 or later.
 
-You'll also have to provide an Flare API key.
+This is the 1.x version, maintained for Craft CMS 4. On Craft CMS 5 with PHP 8.2 or later, use 2.x, which is built on `spatie/flare-client-php` v2 and also censors nested form fields by name. Composer picks the right line for your project.
+
+You'll also have to provide a Flare API key.
 
 🙏 You can create a Flare account using our affiliate link: [Flare](https://flareapp.io/?via=webhub) This helps a lot supporting the maintenance of this plugin.
 

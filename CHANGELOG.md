@@ -1,6 +1,6 @@
 # Release Notes for Craft Flare
 
-## Unreleased
+## 1.3.5 - 2026-12-10
 ### Changed
 - `spatie/flare-client-php` is now required as `^1.8` instead of exactly `1.8.0`, so sites get Flare client fixes and can require the client themselves.
 - Added `fields` and `loginName` to the default `censorRequestBodyFields`. Craft's entry forms, guest entries, and Formie post custom fields under `fields[...]`, and Craft's login form posts `loginName`, so form submissions no longer send names, email addresses, and messages to Flare. Projects that set `censorRequestBodyFields` in `config/craft-flare.php` or saved it on the settings page keep their own list and should add both.
@@ -14,6 +14,10 @@
 
 ### Changed
 - HTTP exceptions are now filtered by status code instead of exception class, so generic `HttpException(403|404)` throws from third-party code (e.g. verbb/wishlist) are filtered too, not just `ForbiddenHttpException` / `NotFoundHttpException`.
+
+## 1.3.3 - 2025-11-18
+### Fixed
+- Ensures error code is an integer.
 
 ## 1.3.2 - 2025-04-07
 ### Added
