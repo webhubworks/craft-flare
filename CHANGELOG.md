@@ -1,5 +1,10 @@
 # Release Notes for Craft Flare
 
+## 2.1.0 - 2026-12-21
+### Added
+- Added `FlareService::EVENT_BEFORE_REPORT`. Set `$event->isValid` to `false` to drop a report, for example one exception message, or a 400 only when a bot sent it. It fires for every report, including queue failures, fatal errors, and manual reports.
+- Added `FlareService::EVENT_AFTER_REPORT`, fired once a report has been accepted for sending. Its payload includes the report's `trackingUuid`.
+
 ## 2.0.4 - 2026-12-10
 ### Changed
 - Added `fields` to the default `censorRequestBodyFields`, so form submissions from Craft's entry forms, guest entries, and Formie no longer send custom field values such as names, email addresses, and messages to Flare. Projects that set `censorRequestBodyFields` in `config/craft-flare.php` or saved it on the settings page keep their own list and should add `fields` to it.

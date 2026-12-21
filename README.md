@@ -77,6 +77,35 @@ return [
 
 `CRAFT_CSRF_TOKEN`, `password`, `newPassword`, `currentPassword`, `account-password`, and `loginName` stay censored even when your list leaves them out.
 
+#### Filtering reports
+`ignoredHttpStatusCodes` drops whole status codes. To drop something more specific, such as one exception message, or a 400 only when a bot sent it, listen to `FlareService::EVENT_BEFORE_REPORT` and set `isValid` to `false`. The event fires for every report: handled and unhandled exceptions, queue failures, fatal errors, and manual reports through `CraftFlare::getFlareInstance()`.
+
+```php
+use Craft;
+use webhubworks\flare\events\ReportEvent;
+use webhubworks\flare\services\FlareService;
+use yii\base\Event;
+use yii\web\BadRequestHttpException;
+
+Event::on(
+    FlareService::class,
+    FlareService::EVENT_BEFORE_REPORT,
+    function(ReportEvent $event) {
+        // Bots requesting source maps of control panel resources
+        if ($event->exception instanceof BadRequestHttpException
+            && str_starts_with($event->exception->getMessage(), 'Invalid resource: ')) {
+            $event->isValid = false;
+        }
+    }
+);
+```
+
+`$event->exception` is the reported exception or error, or `null` for a message report. `$event->report` is the report as it will be sent. Register the listener in a module's `init()`. Reports for status codes in `ignoredHttpStatusCodes` never reach the event.
+
+`FlareService::EVENT_AFTER_REPORT` fires with the same payload once a report has been accepted, for example to log `$event->report->trackingUuid`. The client sends reports when the request ends, so the event does not mean Flare has received the report yet.
+
+If a listener throws, the plugin logs a warning and sends the report anyway, so a broken filter never hides errors.
+
 ## Usage
 In general, you do not need to do anything. This plugin will report exceptions to Flare automatically.
 In case you want to report manually or e.g. add context/glow, you can use `CraftFlare::getFlareInstance()`.

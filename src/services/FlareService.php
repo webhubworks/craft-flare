@@ -9,12 +9,30 @@ use craft\helpers\App;
 use craft\models\UserGroup;
 use Spatie\FlareClient\Flare;
 use Spatie\FlareClient\FlareConfig;
+use Spatie\FlareClient\Report;
 use Throwable;
 use webhubworks\flare\CraftFlare;
+use webhubworks\flare\events\ReportEvent;
+use webhubworks\flare\middleware\RememberThrowable;
 use yii\web\HttpException;
 
 class FlareService extends Component
 {
+    /**
+     * @event ReportEvent Fired before a report is sent. Set `$event->isValid = false` to drop it.
+     *
+     * Reports for HTTP status codes in `ignoredHttpStatusCodes` never reach this event.
+     */
+    public const EVENT_BEFORE_REPORT = 'beforeReport';
+
+    /**
+     * @event ReportEvent Fired once a report has been accepted for sending.
+     *
+     * The client queues the report and sends it when the request ends, so this event does not
+     * mean Flare has received it.
+     */
+    public const EVENT_AFTER_REPORT = 'afterReport';
+
     /**
      * How many levels of nesting the censored body fields are expanded to.
      *
@@ -41,6 +59,11 @@ class FlareService extends Component
     ];
 
     private ?Flare $client = null;
+
+    /**
+     * The throwable of the report being built, set by the `RememberThrowable` middleware.
+     */
+    private ?Throwable $pendingThrowable = null;
 
     /**
      * @throws Throwable
@@ -102,7 +125,9 @@ class FlareService extends Component
                 }
 
                 return true;
-            });
+            })
+            ->collectFlareMiddleware([RememberThrowable::class => []])
+            ->filterReportsUsing(fn(Report $report) => $this->triggerReportEvents($report));
 
         if ($settings->anonymizeIp) {
             $config->censorClientIps();
@@ -177,6 +202,57 @@ class FlareService extends Component
         }
 
         return $paths;
+    }
+
+    /**
+     * @internal Called by the `RememberThrowable` middleware.
+     */
+    public function rememberThrowable(?Throwable $throwable): void
+    {
+        $this->pendingThrowable = $throwable;
+    }
+
+    /**
+     * Fires the report events and decides whether the report is sent.
+     *
+     * A listener that throws is logged and skipped, and the report is still sent: a broken
+     * filter must never hide errors.
+     */
+    private function triggerReportEvents(Report $report): bool
+    {
+        $exception = $this->pendingThrowable;
+        $this->pendingThrowable = null;
+
+        if ($this->hasEventHandlers(self::EVENT_BEFORE_REPORT)) {
+            $event = new ReportEvent([
+                'exception' => $exception,
+                'report' => $report,
+            ]);
+
+            try {
+                $this->trigger(self::EVENT_BEFORE_REPORT, $event);
+            } catch (Throwable $e) {
+                Craft::warning('A Flare beforeReport listener failed: ' . $e->getMessage(), __METHOD__);
+                $event->isValid = true;
+            }
+
+            if (!$event->isValid) {
+                return false;
+            }
+        }
+
+        if ($this->hasEventHandlers(self::EVENT_AFTER_REPORT)) {
+            try {
+                $this->trigger(self::EVENT_AFTER_REPORT, new ReportEvent([
+                    'exception' => $exception,
+                    'report' => $report,
+                ]));
+            } catch (Throwable $e) {
+                Craft::warning('A Flare afterReport listener failed: ' . $e->getMessage(), __METHOD__);
+            }
+        }
+
+        return true;
     }
 
     public function getClient(): ?Flare
