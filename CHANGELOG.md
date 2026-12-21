@@ -1,5 +1,9 @@
 # Release Notes for Craft Flare
 
+## 2.1.1 - 2026-12-21
+### Fixed
+- PHP errors such as `TypeError` and `Error` are now reported. The client checked them against `reportErrorLevels` by their code, which is 0, so every one was dropped unless Twig wrapped it. `reportErrorLevels` now only filters PHP warnings, notices, and deprecations, as documented.
+
 ## 2.1.0 - 2026-12-21
 ### Added
 - Added `FlareService::EVENT_BEFORE_REPORT`. Set `$event->isValid` to `false` to drop a report, for example one exception message, or a 400 only when a bot sent it. It fires for every report, including queue failures, fatal errors, and manual reports.

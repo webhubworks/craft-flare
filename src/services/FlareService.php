@@ -85,6 +85,7 @@ class FlareService extends Component
         }
 
         $ignoredHttpStatusCodes = $settings->ignoredHttpStatusCodes;
+        $reportErrorLevels = $settings->reportErrorLevels;
 
         $config = FlareConfig::make($flareApiToken)
             // `Flare::make()` only applies the client defaults when it is handed an API token
@@ -104,11 +105,19 @@ class FlareService extends Component
             ->ignoreGitInfo()
             // Without an application path stack frames are not trimmed to the project.
             ->applicationPath($this->applicationPath())
-            ->reportErrorLevels($settings->reportErrorLevels)
+            // `reportErrorLevels` is applied in the exception filter below, not handed to the
+            // client. The client also checks PHP `Error`s against it by their code, which is 0
+            // for a `TypeError` or `Error`, so it dropped every one of them.
             ->applicationStage(App::env('CRAFT_ENVIRONMENT'))
             ->censorCookies($settings->censorCookies)
             ->censorBodyFields(...$this->censoredBodyFieldPaths($settings->censorRequestBodyFields))
-            ->filterExceptionsUsing(function(Throwable $throwable) use ($ignoredHttpStatusCodes) {
+            ->filterExceptionsUsing(function(Throwable $throwable) use ($ignoredHttpStatusCodes, $reportErrorLevels) {
+                // PHP warnings and notices that Yii converted into exceptions.
+                if ($throwable instanceof \ErrorException
+                    && !($reportErrorLevels & $throwable->getSeverity())) {
+                    return false;
+                }
+
                 // Unwrap Twig runtime errors that merely re-wrap an HTTP exception
                 // (e.g. `{% exit 403 %}`) so we can inspect the underlying status code.
                 $exception = $throwable instanceof \Twig\Error\RuntimeError
